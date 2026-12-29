@@ -23,7 +23,7 @@
         <div class="intro-copy">
           <p class="eyebrow">A LITTLE GEOTHERMAL ARCADE GAME</p>
           <h1 id="game-title">Geyser <span>Alembic</span></h1>
-          <p class="description">Catch the mountain’s purest drops. Dodge the hot stones. Brew a perfect elixir.</p>
+          <p class="description">Tune the steam vents, guide your flask, and brew a perfect geothermal elixir.</p>
         </div>
         <div class="objective" aria-label="Game objective">
           <span class="objective-icon" aria-hidden="true">⌁</span>
@@ -50,7 +50,7 @@
         </div>
 
         <div class="stage">
-          <canvas id="game" width="960" height="540" aria-label="Game area. Move the alembic to catch water drops and avoid hot rocks."></canvas>
+          <canvas id="game" width="960" height="540" aria-label="Game area. Click the steam vents to control pressure, move your collection flask to catch water, and avoid hot rocks."></canvas>
           <div class="stage-vignette" aria-hidden="true"></div>
           <div class="game-overlay" id="overlay">
             <div class="overlay-card">
@@ -63,8 +63,25 @@
             </div>
           </div>
         </div>
+        <div class="vent-console">
+          <div class="vent-console-heading">
+            <span class="hud-label">ALEMBIC MACHINE</span>
+            <strong>STEAM VENTS <small id="vent-summary" aria-live="polite">3 OPEN</small></strong>
+          </div>
+          <div class="vent-buttons" role="group" aria-label="Toggle alembic steam vents">
+            <button class="vent-button is-open" type="button" data-vent-index="0" aria-label="Left steam vent, open" aria-pressed="true">
+              <span>LEFT VENT</span><strong>OPEN</strong>
+            </button>
+            <button class="vent-button is-open" type="button" data-vent-index="1" aria-label="Spring steam vent, open" aria-pressed="true">
+              <span>SPRING VENT</span><strong>OPEN</strong>
+            </button>
+            <button class="vent-button is-open" type="button" data-vent-index="2" aria-label="Right steam vent, open" aria-pressed="true">
+              <span>RIGHT VENT</span><strong>OPEN</strong>
+            </button>
+          </div>
+        </div>
         <div class="game-footer">
-          <span><span class="footer-spark" aria-hidden="true">✦</span> A good brew takes a steady hand.</span>
+          <span><span class="footer-spark" aria-hidden="true">✦</span> Keep a vent open to catch the spring’s dew.</span>
           <span class="footer-controls">ARROW KEYS <i>·</i> A / D <i>·</i> TOUCH</span>
         </div>
         <div class="touch-controls" aria-label="Touch controls">

@@ -193,6 +193,47 @@ canvas {
 }
 .game-overlay.is-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
 
+.vent-console {
+  min-height: 59px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 8px 18px;
+  border-top: 1px solid var(--line);
+  background: #132d2e;
+}
+
+.vent-console-heading { display: grid; gap: 4px; flex: 0 0 auto; }
+.vent-console-heading strong {
+  color: #dce6d8;
+  font: 500 9px "DM Mono", Consolas, monospace;
+  letter-spacing: .11em;
+}
+.vent-console-heading small { margin-left: 4px; color: var(--teal); font-size: 8px; }
+.vent-buttons { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 7px; }
+.vent-button {
+  min-height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid rgba(207, 228, 212, .17);
+  border-radius: 6px;
+  background: #193637;
+  color: #91a49a;
+  cursor: pointer;
+  font: 8px "DM Mono", Consolas, monospace;
+  letter-spacing: .07em;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.vent-button strong { color: #82938a; font: 500 8px "DM Mono", Consolas, monospace; }
+.vent-button.is-open { border-color: rgba(134, 215, 189, .43); background: #1b3d3a; color: #c7ded0; }
+.vent-button.is-open strong { color: var(--teal); }
+.vent-button:hover, .vent-button:focus-visible { border-color: #e5c887; outline: none; }
+.vent-button:focus-visible { box-shadow: 0 0 0 2px rgba(229, 200, 135, .22); }
+
 .overlay-card {
   width: min(390px, 100%);
   padding: 26px 28px 22px;
@@ -291,6 +332,11 @@ kbd {
   .overlay-card h2 { font-size: 24px; }
   .overlay-copy { margin-bottom: 12px; font-size: 11px; }
   .key-hint { margin-top: 11px; }
+  .vent-console { gap: 9px; padding: 8px; }
+  .vent-console-heading strong { font-size: 8px; }
+  .vent-buttons { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .vent-button { min-height: 35px; flex-direction: column; justify-content: center; gap: 3px; padding: 3px; font-size: 7px; }
+  .vent-button strong { font-size: 7px; }
   .game-footer { min-height: 35px; padding: 0 10px; font-size: 9px; }
   .footer-controls { font-size: 0; }
   .footer-controls i { font-size: 10px; }
@@ -320,6 +366,10 @@ kbd {
 @media (max-width: 390px) {
   .shell { width: calc(100% - 20px); }
   .game-footer > span:first-child { font-size: 8px; }
+  .vent-console { gap: 5px; padding: 7px 6px; }
+  .vent-console-heading { max-width: 89px; }
+  .vent-console-heading strong { font-size: 7px; letter-spacing: .04em; }
+  .vent-console-heading small { margin-left: 2px; font-size: 7px; }
   .hud { grid-template-columns: 75px 1fr 94px 30px; gap: 7px; padding: 0 8px; }
   .hearts { letter-spacing: .06em; }
 }
