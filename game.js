@@ -435,7 +435,7 @@
     ctx.closePath();
     ctx.fill();
 
-    if (score > 0) {
+    if (vapor > 0) {
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(-8, -39);
@@ -447,10 +447,10 @@
       ctx.bezierCurveTo(-28, -18, -8, -22, -8, -27);
       ctx.closePath();
       ctx.clip();
-      const fillY = -4 - (score / TARGET) * 23;
+      const fillY = -4 - (vapor / MAX_VAPOR) * 23;
       const liquid = ctx.createLinearGradient(0, fillY, 0, 5);
-      liquid.addColorStop(0, "rgba(159, 244, 221, .88)");
-      liquid.addColorStop(1, "rgba(46, 166, 153, .82)");
+      liquid.addColorStop(0, "rgba(209, 248, 227, .88)");
+      liquid.addColorStop(1, "rgba(97, 197, 177, .82)");
       ctx.fillStyle = liquid;
       ctx.beginPath();
       ctx.moveTo(-34, fillY);
@@ -463,7 +463,7 @@
       ctx.restore();
     }
 
-    ctx.strokeStyle = "rgba(213, 245, 229, .9)";
+    ctx.strokeStyle = collecting ? "#f1d18b" : "rgba(213, 245, 229, .9)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-8, -39);
@@ -482,7 +482,7 @@
     ctx.moveTo(-8, -27);
     ctx.lineTo(8, -27);
     ctx.stroke();
-    ctx.fillStyle = "rgba(205, 247, 228, .85)";
+    ctx.fillStyle = collecting ? "rgba(243, 213, 145, .95)" : "rgba(205, 247, 228, .85)";
     ctx.beginPath();
     ctx.ellipse(0, -39, 10, 3.5, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -599,14 +599,12 @@
       drop.x += drop.vx * delta;
       drop.y += drop.vy * delta;
       if (drop.y >= player.y - 41 && drop.y <= player.y - 29 &&
-          Math.abs(drop.x - player.x) < 17 && drop.vy > 0) {
+          Math.abs(drop.x - player.x) < 17 && drop.vy > 0 &&
+          collecting && vapor < MAX_VAPOR) {
         drops.splice(i, 1);
-        score++;
+        vapor++;
+        if (vapor === MAX_VAPOR) collecting = false;
         updateHud();
-        if (score >= TARGET) {
-          finishGame(true);
-          return;
-        }
         continue;
       }
       if (drop.y > HEIGHT + 15 || drop.x < -10 || drop.x > WIDTH + 10) drops.splice(i, 1);
@@ -636,6 +634,58 @@
     livesDisplay.textContent = `${"♥ ".repeat(lives).trim()}${"♡ ".repeat(3 - lives).trim() ? ` ${"♡ ".repeat(3 - lives).trim()}` : ""}`;
     livesDisplay.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
     progress.style.width = `${Math.min(100, score / TARGET * 100)}%`;
+    updateProcessControls();
+  }
+
+  function updateProcessControls() {
+    vaporCount.textContent = String(vapor).padStart(2, "0");
+    vaporLevel.style.width = `${vapor / MAX_VAPOR * 100}%`;
+    vaporMeter.setAttribute("aria-valuenow", String(vapor));
+    collectButton.classList.toggle("is-collecting", collecting);
+    collectButton.setAttribute("aria-pressed", String(collecting));
+    collectButton.setAttribute(
+      "aria-label",
+      collecting ? "Stream collection armed. Press to stop collecting." : "Stream collection off. Press to arm collection."
+    );
+    collectState.textContent = collecting ? "ON" : "OFF";
+    collectButton.disabled = phase !== "playing" || vapor === MAX_VAPOR;
+    condenseButton.disabled = vapor === 0 || phase !== "playing";
+
+    if (phase === "paused") {
+      actionStatus.textContent = "Expedition paused.";
+    } else if (phase !== "playing") {
+      actionStatus.textContent = "Arm collection, catch the steam, then condense it.";
+    } else if (vapor === MAX_VAPOR) {
+      actionStatus.textContent = "Flask full. Condense the vapor to keep collecting.";
+    } else if (collecting) {
+      actionStatus.textContent = "Collector armed. Catch steam drops, then condense.";
+    } else if (vapor > 0) {
+      actionStatus.textContent = "Vapor captured. Condense it or collect another drop.";
+    } else {
+      actionStatus.textContent = "Collector idle. Arm it to catch steam drops.";
+    }
+  }
+
+  function toggleCollection() {
+    if (phase !== "playing") return;
+    if (vapor === MAX_VAPOR) {
+      actionStatus.textContent = "Flask full. Condense the vapor before collecting more.";
+      return;
+    }
+    collecting = !collecting;
+    updateProcessControls();
+  }
+
+  function condenseVapor() {
+    if (phase !== "playing" || vapor === 0) return;
+    const condensed = vapor;
+    vapor = 0;
+    collecting = false;
+    score = Math.min(TARGET, score + condensed);
+    updateHud();
+    actionStatus.textContent = `Condensed ${condensed} ${condensed === 1 ? "drop" : "drops"} into elixir.`;
+    collectButton.focus({ preventScroll: true });
+    if (score >= TARGET) finishGame(true);
   }
 
   function updateVentControls() {
@@ -686,7 +736,7 @@
       overlaySymbol.textContent = "♨";
       overlayEyebrow.textContent = "THE GEYSER WINS THIS ROUND";
       overlayTitle.textContent = "A little too hot.";
-      overlayCopy.textContent = `You caught ${score} of 10 drops. Take a breath, then give it another go.`;
+      overlayCopy.textContent = `You condensed ${score} of 10 drops. Take a breath, then give it another go.`;
       startButton.textContent = "Try again →";
       keyHint.hidden = true;
       startButton.focus();
@@ -698,6 +748,8 @@
       phase = "playing";
     } else {
       score = 0;
+      vapor = 0;
+      collecting = false;
       lives = 3;
       dropTimer = .35;
       rockTimer = 1.5;
@@ -710,13 +762,16 @@
       updateHud();
     }
     overlay.classList.add("is-hidden");
+    updateProcessControls();
     pauseButton.setAttribute("aria-label", "Pause game");
     pauseButton.title = "Pause (P)";
     lastTime = performance.now();
+    collectButton.focus({ preventScroll: true });
   }
 
   function finishGame(won) {
     phase = won ? "won" : "over";
+    updateProcessControls();
     showOverlay(phase);
     pauseButton.setAttribute("aria-label", "Game finished");
     pauseButton.title = "Game finished";
@@ -725,6 +780,7 @@
   function togglePause() {
     if (phase === "playing") {
       phase = "paused";
+      updateProcessControls();
       showOverlay("paused");
       pauseButton.setAttribute("aria-label", "Resume game");
       pauseButton.title = "Resume (P)";
@@ -743,11 +799,14 @@
 
   function setKey(event, down) {
     const key = event.key.toLowerCase();
-    if (["arrowleft", "arrowright", "a", "d", " "].includes(key)) event.preventDefault();
+    const onButton = event.target.closest && event.target.closest("button");
+    if (["arrowleft", "arrowright", "a", "d"].includes(key) || (key === " " && !onButton)) event.preventDefault();
     if (key === "arrowleft" || key === "a") keys.left = down;
     if (key === "arrowright" || key === "d") keys.right = down;
-    if (down && key === "p") togglePause();
-    if (down && key === "enter" && phase !== "playing") startGame();
+    if (down && !event.repeat && key === " " && !onButton) toggleCollection();
+    if (down && !event.repeat && key === "c") condenseVapor();
+    if (down && !event.repeat && key === "p") togglePause();
+    if (down && !event.repeat && key === "enter" && phase !== "playing") startGame();
   }
 
   window.addEventListener("keydown", event => setKey(event, true));
@@ -759,6 +818,8 @@
   window.addEventListener("resize", resizeCanvas);
   startButton.addEventListener("click", startGame);
   pauseButton.addEventListener("click", togglePause);
+  collectButton.addEventListener("click", toggleCollection);
+  condenseButton.addEventListener("click", condenseVapor);
   ventButtons.forEach((button, index) => {
     button.addEventListener("click", () => toggleVent(index));
   });
