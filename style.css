@@ -154,7 +154,8 @@ h1 span { color: var(--teal); font-style: italic; }
 .temperature-reading { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
 .temperature-reading strong { color: #f1c47c; font: 500 15px "DM Mono", Consolas, monospace; }
 .temperature-reading small { overflow: hidden; color: #91a49a; font: 7px "DM Mono", Consolas, monospace; letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
-.temperature-track { height: 4px; overflow: hidden; border-radius: 4px; background: #314446; }
+.temperature-scale { display: grid; grid-template-columns: auto minmax(12px, 1fr) auto; align-items: center; gap: 4px; color: #82968b; font: 6px "DM Mono", Consolas, monospace; }
+.temperature-track { position: relative; height: 5px; overflow: hidden; border-radius: 4px; background: #314446; }
 .temperature-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #81d9c2, #f1c47c, #ed8b61); transition: width .25s ease; }
 
 .pause-button {
@@ -416,13 +417,14 @@ kbd {
   h1 { font-size: clamp(32px, 9vw, 43px); }
   .description { max-width: 370px; font-size: 12px; line-height: 1.5; }
   .objective { display: none; }
-  .hud { min-height: 58px; grid-template-columns: 64px minmax(25px, 1fr) 54px 72px 28px; gap: 5px; padding: 0 8px; }
+  .hud { min-height: 58px; grid-template-columns: 64px minmax(25px, 1fr) 76px 72px 28px; gap: 5px; padding: 0 8px; }
   .hud-label { font-size: 7px; }
   .hud-value { font-size: 16px; }
   .hearts { font-size: 12px; }
-  .temperature-reading { display: block; }
+  .temperature-reading { gap: 2px; }
   .temperature-reading strong { font-size: 12px; }
-  .temperature-reading small { display: none; }
+  .temperature-reading small { font-size: 5px; letter-spacing: 0; }
+  .temperature-scale { gap: 2px; font-size: 5px; }
   .pause-button { width: 27px; height: 30px; }
   .overlay-card { padding: 18px 14px 16px; }
   .overlay-card h2 { font-size: 24px; }
@@ -492,11 +494,13 @@ kbd {
   .vapor-key { gap: 3px; padding: 4px 2px; font-size: 5.5px; }
   .vapor-key small { font-size: 5px; }
   .vapor-key strong { font-size: 6px; }
-  .hud { grid-template-columns: 58px minmax(20px, 1fr) 42px 62px 26px; gap: 4px; padding: 0 6px; }
+  .hud { grid-template-columns: 58px minmax(20px, 1fr) 62px 62px 26px; gap: 4px; padding: 0 6px; }
   .hud-label { font-size: 6px; letter-spacing: .06em; }
   .hud-value { font-size: 14px; }
   .hearts { font-size: 10px; letter-spacing: .02em; }
-  .temperature-reading strong { font-size: 11px; }
+  .temperature-reading strong { font-size: 10px; }
+  .temperature-reading small { font-size: 4.5px; }
+  .temperature-scale { font-size: 4.5px; }
   .pause-button { width: 25px; height: 29px; }
 }
 

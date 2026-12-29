@@ -641,7 +641,7 @@
     temperatureMeter.setAttribute("aria-valuetext", `${temperature} degrees Celsius, ${thermalPhase.toLowerCase()}`);
     temperatureLevel.style.width = `${thermalRatio * 100}%`;
     if (displayedTemperature !== temperature || temperaturePhaseLabel.textContent !== thermalPhase) {
-      temperatureValue.textContent = `${temperature}°`;
+      temperatureValue.textContent = `${temperature}°C`;
       temperaturePhaseLabel.textContent = thermalPhase;
       condenseState.textContent = thermalPhase === "CONTRACTING" ? "+1 COOL BONUS" : "MAKE ELIXIR";
       displayedTemperature = temperature;

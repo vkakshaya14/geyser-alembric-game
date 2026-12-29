@@ -43,11 +43,15 @@
           <div class="temperature-hud">
             <span class="hud-label">GEYSER TEMP</span>
             <div class="temperature-reading">
-              <strong id="temperature-value">50°</strong>
+              <strong id="temperature-value">50°C</strong>
               <small id="temperature-phase">EXPANDING</small>
             </div>
-            <div class="temperature-track" role="meter" aria-label="Geyser temperature" aria-valuemin="50" aria-valuemax="120" aria-valuenow="50">
-              <span id="temperature-level"></span>
+            <div class="temperature-scale">
+              <span>50°</span>
+              <div class="temperature-track" role="meter" aria-label="Geyser temperature" aria-valuemin="50" aria-valuemax="120" aria-valuenow="50">
+                <span id="temperature-level"></span>
+              </div>
+              <span>120°</span>
             </div>
           </div>
           <div class="hud-item lives-item">
