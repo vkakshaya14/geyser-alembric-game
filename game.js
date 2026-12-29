@@ -33,10 +33,15 @@
   const overlayTitle = document.getElementById("overlay-title");
   const overlayCopy = document.getElementById("overlay-copy");
   const keyHint = document.querySelector(".key-hint");
+  const levelIndicator = document.getElementById("level-indicator");
+  const scoreTarget = document.getElementById("score-target");
+  const objectiveLevel = document.getElementById("objective-level");
+  const objectiveGoal = document.getElementById("objective-goal");
 
   const WIDTH = 960;
   const HEIGHT = 540;
-  const TARGET = 10;
+  const BASE_TARGET = 10;
+  const MAX_LEVEL = 3;
   const MAX_VAPOR = 3;
   const ELIXIR_OUTPUT_X = 720;
   const ELIXIR_OUTPUT_Y = 370;
@@ -58,6 +63,7 @@
   const rocks = [];
   const motes = [];
   let phase = "ready";
+  let level = 1;
   let score = 0;
   let vapor = 0;
   let pureElixir = 0;
@@ -634,7 +640,7 @@
         radius: 8,
         type: vaporTypes[typeIndex]
       });
-      dropTimer = Math.max(.42, .97 - openVents.length * .12 - score * .018) + Math.random() * .16;
+      dropTimer = Math.max(.34, .97 - openVents.length * .12 - score * .018 - (level - 1) * .08) + Math.random() * .16;
     }
 
     rockTimer -= delta;
@@ -642,12 +648,12 @@
       rocks.push({
         x: 85 + Math.random() * (WIDTH - 170),
         y: -12,
-        vy: 155 + Math.random() * 60,
+        vy: 155 + Math.random() * 60 + (level - 1) * 22,
         size: 10 + Math.random() * 7,
         rotation: Math.random() * Math.PI,
         spin: Math.random() * 2 - 1
       });
-      rockTimer = 2.3 + Math.random() * 1.4;
+      rockTimer = Math.max(1.2, 2.3 + Math.random() * 1.4 - (level - 1) * .22);
     }
 
     for (let i = drops.length - 1; i >= 0; i--) {
@@ -691,11 +697,20 @@
     }
   }
 
+  function targetForLevel() {
+    return BASE_TARGET + (level - 1) * 5;
+  }
+
   function updateHud() {
+    const target = targetForLevel();
     scoreDisplay.textContent = String(score).padStart(2, "0");
+    scoreTarget.textContent = String(target);
+    levelIndicator.textContent = `LEVEL ${level}`;
+    objectiveLevel.textContent = String(level);
+    objectiveGoal.textContent = `Brew ${target} elixir points`;
     livesDisplay.textContent = `${"♥ ".repeat(lives).trim()}${"♡ ".repeat(3 - lives).trim() ? ` ${"♡ ".repeat(3 - lives).trim()}` : ""}`;
     livesDisplay.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} remaining`);
-    progress.style.width = `${Math.min(100, score / TARGET * 100)}%`;
+    progress.style.width = `${Math.min(100, score / target * 100)}%`;
     updateProcessControls();
   }
 
@@ -723,7 +738,7 @@
     );
     collectState.textContent = collecting ? "ON" : "OFF";
     collectButton.disabled = phase !== "playing" || vapor === MAX_VAPOR;
-    condenseButton.disabled = vapor === 0 || phase !== "playing" || score + pureElixir >= TARGET;
+    condenseButton.disabled = vapor === 0 || phase !== "playing" || score + pureElixir >= targetForLevel();
     collectElixirButton.disabled = pureElixir === 0 || phase !== "playing";
     collectElixirButton.setAttribute(
       "aria-label",
@@ -769,7 +784,7 @@
     if (phase !== "playing" || vapor === 0) return;
     const condensed = vapor;
     const totalPoints = vaporInventory.reduce((total, count, index) => total + count * vaporTypes[index].points, 0);
-    const availablePoints = Math.max(0, TARGET - score - pureElixir);
+    const availablePoints = Math.max(0, targetForLevel() - score - pureElixir);
     const produced = Math.min(totalPoints, availablePoints);
     if (produced === 0) {
       actionStatus.textContent = "Collect the ready elixir before condensing another batch.";
@@ -790,9 +805,9 @@
     pureElixir = 0;
     score += collected;
     updateHud();
-    actionStatus.textContent = `Collected ${collected} pure elixir points. Score: ${score} of ${TARGET}.`;
-    if (score >= TARGET) {
-      finishGame(true);
+    actionStatus.textContent = `Collected ${collected} pure elixir points. Score: ${score} of ${targetForLevel()}.`;
+    if (score >= targetForLevel()) {
+      completeLevel();
     } else {
       collectButton.focus({ preventScroll: true });
     }
@@ -818,6 +833,7 @@
 
   function showOverlay(type) {
     overlay.classList.remove("is-hidden");
+    startButton.hidden = false;
     if (type === "ready") {
       overlaySymbol.textContent = "♨";
       overlayEyebrow.textContent = "THE SPRING IS READY";
@@ -836,27 +852,75 @@
       startButton.focus();
     } else if (type === "won") {
       overlaySymbol.textContent = "✦";
-      overlayEyebrow.textContent = "RECIPE COMPLETE";
+      overlayEyebrow.textContent = "ALL LEVELS COMPLETE";
       overlayTitle.textContent = "A perfect elixir!";
-      overlayCopy.textContent = "Ten elixir points, one wonderfully wild brew. The Steamworks is proud of you.";
-      startButton.textContent = "Brew another →";
+      overlayCopy.textContent = "You mastered all three geothermal levels. The Steamworks is proud of you.";
+      startButton.textContent = "Play again →";
       keyHint.hidden = true;
       startButton.focus();
     } else {
       overlaySymbol.textContent = "♨";
       overlayEyebrow.textContent = "THE GEYSER WINS THIS ROUND";
       overlayTitle.textContent = "A little too hot.";
-      overlayCopy.textContent = `You brewed ${score} of 10 elixir points. Take a breath, then give it another go.`;
+      overlayCopy.textContent = `You brewed ${score} of ${targetForLevel()} elixir points on level ${level}. Take a breath, then try again.`;
       startButton.textContent = "Try again →";
       keyHint.hidden = true;
       startButton.focus();
     }
   }
 
+  function completeLevel() {
+    if (level >= MAX_LEVEL) {
+      finishGame(true);
+      return;
+    }
+    phase = "level-transition";
+    keys.left = false;
+    keys.right = false;
+    updateProcessControls();
+    overlay.classList.remove("is-hidden");
+    overlaySymbol.textContent = "✦";
+    overlayEyebrow.textContent = `LEVEL ${level} COMPLETE`;
+    overlayTitle.textContent = `Level ${level + 1} is next.`;
+    overlayCopy.textContent = `Pure elixir secured. Level ${level + 1} begins automatically in a moment.`;
+    startButton.hidden = true;
+    keyHint.hidden = true;
+    pauseButton.disabled = true;
+    overlayTitle.focus();
+    window.setTimeout(advanceToNextLevel, 1600);
+  }
+
+  function advanceToNextLevel() {
+    if (phase !== "level-transition") return;
+    level++;
+    score = 0;
+    vapor = 0;
+    pureElixir = 0;
+    vaporInventory.fill(0);
+    collecting = false;
+    lives = Math.min(3, lives + 1);
+    drops.length = 0;
+    rocks.length = 0;
+    motes.length = 0;
+    elapsed = 0;
+    dropTimer = .4;
+    rockTimer = 1.2;
+    phase = "playing";
+    overlay.classList.add("is-hidden");
+    startButton.hidden = false;
+    pauseButton.disabled = false;
+    pauseButton.setAttribute("aria-label", "Pause game");
+    pauseButton.title = "Pause (P)";
+    updateHud();
+    lastTime = performance.now();
+    collectButton.focus({ preventScroll: true });
+  }
+
   function startGame() {
     if (phase === "paused") {
       phase = "playing";
     } else {
+      level = 1;
       score = 0;
       vapor = 0;
       pureElixir = 0;
@@ -875,6 +939,7 @@
     }
     overlay.classList.add("is-hidden");
     updateProcessControls();
+    pauseButton.disabled = false;
     pauseButton.setAttribute("aria-label", "Pause game");
     pauseButton.title = "Pause (P)";
     lastTime = performance.now();
@@ -885,6 +950,7 @@
     phase = won ? "won" : "over";
     updateProcessControls();
     showOverlay(phase);
+    pauseButton.disabled = true;
     pauseButton.setAttribute("aria-label", "Game finished");
     pauseButton.title = "Game finished";
   }
@@ -930,7 +996,7 @@
     if (down && !event.repeat && key === "c") condenseVapor();
     if (down && !event.repeat && key === "e") collectPureElixir();
     if (down && !event.repeat && key === "p") togglePause();
-    if (down && !event.repeat && key === "enter" && phase !== "playing") startGame();
+    if (down && !event.repeat && key === "enter" && ["ready", "paused", "over", "won"].includes(phase)) startGame();
   }
 
   window.addEventListener("keydown", event => setKey(event, true));
