@@ -12,6 +12,13 @@
   const ventSummary = document.getElementById("vent-summary");
   const ventButtons = Array.from(document.querySelectorAll(".vent-button"));
   const vaporCount = document.getElementById("vapor-count");
+  const vaporTypeCountDisplays = [
+    document.getElementById("vapor-spring-count"),
+    document.getElementById("vapor-mineral-count"),
+    document.getElementById("vapor-ember-count")
+  ];
+  const vaporTypeButtons = Array.from(document.querySelectorAll(".vapor-key"));
+  const collectTarget = document.getElementById("collect-target");
   const vaporMeter = document.querySelector(".vapor-meter");
   const vaporLevel = document.getElementById("vapor-level");
   const actionStatus = document.getElementById("action-status");
@@ -34,6 +41,12 @@
     { x: 480, y: 351, active: true },
     { x: 575, y: 374, active: true }
   ];
+  const vaporTypes = [
+    { name: "Spring Dew", color: "#76e6cf", glow: "#54e3d2", points: 1 },
+    { name: "Mineral Mist", color: "#a99bff", glow: "#a99bff", points: 2 },
+    { name: "Ember Vapor", color: "#ffbd69", glow: "#ff9866", points: 3 }
+  ];
+  const vaporInventory = [0, 0, 0];
   const ventNames = ["Left", "Spring", "Right"];
   const keys = { left: false, right: false };
   const drops = [];
@@ -43,6 +56,7 @@
   let score = 0;
   let vapor = 0;
   let collecting = false;
+  let selectedVaporType = 0;
   let lives = 3;
   let dropTimer = 0;
   let rockTimer = 1.4;
@@ -447,23 +461,24 @@
       ctx.bezierCurveTo(-28, -18, -8, -22, -8, -27);
       ctx.closePath();
       ctx.clip();
-      const fillY = -4 - (vapor / MAX_VAPOR) * 23;
-      const liquid = ctx.createLinearGradient(0, fillY, 0, 5);
-      liquid.addColorStop(0, "rgba(209, 248, 227, .88)");
-      liquid.addColorStop(1, "rgba(97, 197, 177, .82)");
-      ctx.fillStyle = liquid;
-      ctx.beginPath();
-      ctx.moveTo(-34, fillY);
-      ctx.quadraticCurveTo(-12, fillY - 3 + Math.sin(elapsed * 4) * 1.4, 8, fillY);
-      ctx.quadraticCurveTo(24, fillY + 2, 34, fillY - 1);
-      ctx.lineTo(36, 10);
-      ctx.lineTo(-36, 10);
-      ctx.closePath();
-      ctx.fill();
+      let fillBottom = 5;
+      vaporTypes.forEach((type, index) => {
+        for (let unit = 0; unit < vaporInventory[index]; unit++) {
+          fillBottom -= 9;
+          ctx.fillStyle = type.color;
+          ctx.globalAlpha = .83;
+          ctx.fillRect(-34, fillBottom, 68, 10);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "rgba(255, 255, 255, .55)";
+          ctx.beginPath();
+          ctx.arc(-8 + ((unit + index) % 3) * 8, fillBottom + 4, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
       ctx.restore();
     }
 
-    ctx.strokeStyle = collecting ? "#f1d18b" : "rgba(213, 245, 229, .9)";
+    ctx.strokeStyle = collecting ? "#f1d18b" : vaporTypes[selectedVaporType].color;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-8, -39);
@@ -482,7 +497,7 @@
     ctx.moveTo(-8, -27);
     ctx.lineTo(8, -27);
     ctx.stroke();
-    ctx.fillStyle = collecting ? "rgba(243, 213, 145, .95)" : "rgba(205, 247, 228, .85)";
+    ctx.fillStyle = collecting ? "rgba(243, 213, 145, .95)" : vaporTypes[selectedVaporType].color;
     ctx.beginPath();
     ctx.ellipse(0, -39, 10, 3.5, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -502,13 +517,17 @@
   function drawDrop(drop) {
     ctx.save();
     ctx.translate(drop.x, drop.y);
-    ctx.fillStyle = "#b8f4e3";
-    ctx.shadowColor = "#80e2d0";
-    ctx.shadowBlur = 12;
+    ctx.fillStyle = drop.type.color;
+    ctx.shadowColor = drop.type.glow;
+    ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.moveTo(0, -9);
     ctx.bezierCurveTo(9, 1, 9, 7, 0, 8);
     ctx.bezierCurveTo(-9, 7, -9, 1, 0, -9);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255, .82)";
+    ctx.beginPath();
+    ctx.arc(-2.5, -2, 1.7, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -570,12 +589,15 @@
       const sourceVent = openVents.length
         ? openVents[Math.floor(Math.random() * openVents.length)]
         : null;
+      const typeRoll = Math.random();
+      const typeIndex = typeRoll < .55 ? 0 : typeRoll < .85 ? 1 : 2;
       drops.push({
-        x: (sourceVent ? sourceVent.x : 480) + Math.random() * 52 - 26,
+        x: (sourceVent ? sourceVent.x : 480) + Math.random() * 28 - 14,
         y: sourceVent ? sourceVent.y - 18 : 345,
-        vx: Math.random() * 66 - 33,
+        vx: Math.random() * 40 - 20,
         vy: -245 - Math.random() * 95,
-        radius: 8
+        radius: 8,
+        type: vaporTypes[typeIndex]
       });
       dropTimer = Math.max(.42, .97 - openVents.length * .12 - score * .018) + Math.random() * .16;
     }
@@ -600,11 +622,16 @@
       drop.y += drop.vy * delta;
       if (drop.y >= player.y - 41 && drop.y <= player.y - 29 &&
           Math.abs(drop.x - player.x) < 17 && drop.vy > 0 &&
-          collecting && vapor < MAX_VAPOR) {
+          collecting && vapor < MAX_VAPOR && drop.type === vaporTypes[selectedVaporType]) {
         drops.splice(i, 1);
+        const typeIndex = vaporTypes.indexOf(drop.type);
+        vaporInventory[typeIndex]++;
         vapor++;
         if (vapor === MAX_VAPOR) collecting = false;
         updateHud();
+        actionStatus.textContent = vapor === MAX_VAPOR
+          ? `${drop.type.name} caught (+${drop.type.points}). Flask full—condense it.`
+          : `${drop.type.name} caught (+${drop.type.points}).`;
         continue;
       }
       if (drop.y > HEIGHT + 15 || drop.x < -10 || drop.x > WIDTH + 10) drops.splice(i, 1);
@@ -639,8 +666,20 @@
 
   function updateProcessControls() {
     vaporCount.textContent = String(vapor).padStart(2, "0");
+    vaporTypeCountDisplays.forEach((display, index) => {
+      display.textContent = `×${vaporInventory[index]}`;
+      display.setAttribute("aria-label", `${vaporTypes[index].name}: ${vaporInventory[index]} collected, worth ${vaporTypes[index].points} each`);
+    });
+    vaporTypeButtons.forEach((button, index) => {
+      const type = vaporTypes[index];
+      const selected = index === selectedVaporType;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+      button.setAttribute("aria-label", `${selected ? "Selected: " : "Select "}${type.name}, worth ${type.points} ${type.points === 1 ? "point" : "points"}, ${vaporInventory[index]} stored`);
+    });
     vaporLevel.style.width = `${vapor / MAX_VAPOR * 100}%`;
     vaporMeter.setAttribute("aria-valuenow", String(vapor));
+    collectTarget.textContent = `${collecting ? "ON" : "ARM"} ${vaporTypes[selectedVaporType].name.toUpperCase()} · SPACE`;
     collectButton.classList.toggle("is-collecting", collecting);
     collectButton.setAttribute("aria-pressed", String(collecting));
     collectButton.setAttribute(
@@ -654,16 +693,22 @@
     if (phase === "paused") {
       actionStatus.textContent = "Expedition paused.";
     } else if (phase !== "playing") {
-      actionStatus.textContent = "Arm collection, catch the steam, then condense it.";
+      actionStatus.textContent = "Select a vapor, arm collection, catch it, then condense.";
     } else if (vapor === MAX_VAPOR) {
       actionStatus.textContent = "Flask full. Condense the vapor to keep collecting.";
     } else if (collecting) {
-      actionStatus.textContent = "Collector armed. Catch steam drops, then condense.";
+      actionStatus.textContent = `Collector armed for ${vaporTypes[selectedVaporType].name} only.`;
     } else if (vapor > 0) {
       actionStatus.textContent = "Vapor captured. Condense it or collect another drop.";
     } else {
-      actionStatus.textContent = "Collector idle. Arm it to catch steam drops.";
+      actionStatus.textContent = `Collector idle. Select ${vaporTypes[selectedVaporType].name} and arm it.`;
     }
+  }
+
+  function selectVaporType(index) {
+    if (!vaporTypes[index]) return;
+    selectedVaporType = index;
+    updateProcessControls();
   }
 
   function toggleCollection() {
@@ -679,11 +724,14 @@
   function condenseVapor() {
     if (phase !== "playing" || vapor === 0) return;
     const condensed = vapor;
+    const totalPoints = vaporInventory.reduce((total, count, index) => total + count * vaporTypes[index].points, 0);
+    const awardedPoints = Math.min(totalPoints, TARGET - score);
     vapor = 0;
+    vaporInventory.fill(0);
     collecting = false;
-    score = Math.min(TARGET, score + condensed);
+    score += awardedPoints;
     updateHud();
-    actionStatus.textContent = `Condensed ${condensed} ${condensed === 1 ? "drop" : "drops"} into elixir.`;
+    actionStatus.textContent = `Condensed ${condensed} ${condensed === 1 ? "vapor" : "vapors"} for +${awardedPoints} elixir.`;
     collectButton.focus({ preventScroll: true });
     if (score >= TARGET) finishGame(true);
   }
@@ -712,7 +760,7 @@
       overlaySymbol.textContent = "♨";
       overlayEyebrow.textContent = "THE SPRING IS READY";
       overlayTitle.textContent = "Brew the wild.";
-      overlayCopy.textContent = "Open the brass steam vents, then guide your collection flask beneath their drops. Avoid the hot stones!";
+      overlayCopy.textContent = "Select Spring Dew (+1), Mineral Mist (+2), or Ember Vapor (+3). Arm collection, then condense.";
       startButton.textContent = "Begin expedition →";
       keyHint.hidden = false;
       startButton.focus();
@@ -728,7 +776,7 @@
       overlaySymbol.textContent = "✦";
       overlayEyebrow.textContent = "RECIPE COMPLETE";
       overlayTitle.textContent = "A perfect elixir!";
-      overlayCopy.textContent = "Ten pure drops, one wonderfully wild brew. The Steamworks is proud of you.";
+      overlayCopy.textContent = "Ten elixir points, one wonderfully wild brew. The Steamworks is proud of you.";
       startButton.textContent = "Brew another →";
       keyHint.hidden = true;
       startButton.focus();
@@ -736,7 +784,7 @@
       overlaySymbol.textContent = "♨";
       overlayEyebrow.textContent = "THE GEYSER WINS THIS ROUND";
       overlayTitle.textContent = "A little too hot.";
-      overlayCopy.textContent = `You condensed ${score} of 10 drops. Take a breath, then give it another go.`;
+      overlayCopy.textContent = `You brewed ${score} of 10 elixir points. Take a breath, then give it another go.`;
       startButton.textContent = "Try again →";
       keyHint.hidden = true;
       startButton.focus();
@@ -749,6 +797,7 @@
     } else {
       score = 0;
       vapor = 0;
+      vaporInventory.fill(0);
       collecting = false;
       lives = 3;
       dropTimer = .35;
@@ -799,11 +848,22 @@
 
   function setKey(event, down) {
     const key = event.key.toLowerCase();
+    const vaporButton = event.target.closest && event.target.closest(".vapor-key");
+    if (key === " " && vaporButton) {
+      event.preventDefault();
+      if (down && !event.repeat) {
+        const index = Number(vaporButton.dataset.vaporIndex);
+        if (index === selectedVaporType) toggleCollection();
+        else selectVaporType(index);
+      }
+      return;
+    }
     const onButton = event.target.closest && event.target.closest("button");
     if (["arrowleft", "arrowright", "a", "d"].includes(key) || (key === " " && !onButton)) event.preventDefault();
     if (key === "arrowleft" || key === "a") keys.left = down;
     if (key === "arrowright" || key === "d") keys.right = down;
     if (down && !event.repeat && key === " " && !onButton) toggleCollection();
+    if (down && !event.repeat && ["1", "2", "3"].includes(key)) selectVaporType(Number(key) - 1);
     if (down && !event.repeat && key === "c") condenseVapor();
     if (down && !event.repeat && key === "p") togglePause();
     if (down && !event.repeat && key === "enter" && phase !== "playing") startGame();
@@ -820,6 +880,9 @@
   pauseButton.addEventListener("click", togglePause);
   collectButton.addEventListener("click", toggleCollection);
   condenseButton.addEventListener("click", condenseVapor);
+  vaporTypeButtons.forEach((button, index) => {
+    button.addEventListener("click", () => selectVaporType(index));
+  });
   ventButtons.forEach((button, index) => {
     button.addEventListener("click", () => toggleVent(index));
   });

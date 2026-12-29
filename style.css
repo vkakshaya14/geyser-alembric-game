@@ -278,6 +278,45 @@ canvas {
 .process-button.is-collecting { border-color: rgba(134, 215, 189, .62); background: #20413c; box-shadow: inset 0 0 20px rgba(134, 215, 189, .06); }
 .process-button.is-collecting .process-icon, .process-button.is-collecting .process-state { color: var(--teal); }
 
+.vapor-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(207, 228, 212, .1);
+}
+.vapor-key {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #aab9ae;
+  cursor: pointer;
+  font: 8px "DM Mono", Consolas, monospace;
+  letter-spacing: .06em;
+  text-align: left;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease;
+}
+.vapor-key:hover, .vapor-key:focus-visible { border-color: rgba(207, 228, 212, .35); outline: none; }
+.vapor-key.is-selected { border-color: rgba(207, 228, 212, .32); background: rgba(225, 245, 229, .06); }
+.vapor-key[data-vapor-index="0"].is-selected { border-color: rgba(118, 230, 207, .58); }
+.vapor-key[data-vapor-index="1"].is-selected { border-color: rgba(169, 155, 255, .58); }
+.vapor-key[data-vapor-index="2"].is-selected { border-color: rgba(255, 189, 105, .58); }
+.vapor-key.is-selected .vapor-swatch { transform: scale(1.2); }
+.vapor-key small { margin-left: 4px; color: #80948a; font-size: 7px; }
+.vapor-key strong { color: #dce8d9; font-size: 8px; font-weight: 500; }
+.vapor-swatch { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+.vapor-swatch.spring { background: #76e6cf; color: #76e6cf; }
+.vapor-swatch.mineral { background: #a99bff; color: #a99bff; }
+.vapor-swatch.ember { background: #ffbd69; color: #ffbd69; }
+
 .overlay-card {
   width: min(390px, 100%);
   padding: 26px 28px 22px;
@@ -391,6 +430,11 @@ kbd {
   .process-button-copy strong { font-size: 8px; }
   .process-button-copy small { font-size: 6px; }
   .process-state { font-size: 7px; }
+  .vapor-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding-top: 7px; }
+  .vapor-key { justify-content: center; gap: 4px; padding: 4px 3px; font-size: 7px; letter-spacing: 0; }
+  .vapor-key small { margin-left: 2px; font-size: 6px; }
+  .vapor-key strong { font-size: 7px; }
+  .vapor-swatch { width: 7px; height: 7px; }
   .game-footer { min-height: 35px; padding: 0 10px; font-size: 9px; }
   .footer-controls { font-size: 0; }
   .footer-controls i { font-size: 10px; }
@@ -430,6 +474,9 @@ kbd {
   .process-button-copy strong { font-size: 7px; }
   .process-button-copy small { font-size: 5px; letter-spacing: 0; }
   .process-state { font-size: 6px; }
+  .vapor-key { gap: 3px; padding: 4px 2px; font-size: 5.5px; }
+  .vapor-key small { font-size: 5px; }
+  .vapor-key strong { font-size: 6px; }
   .hud { grid-template-columns: 75px 1fr 94px 30px; gap: 7px; padding: 0 8px; }
   .hearts { letter-spacing: .06em; }
 }

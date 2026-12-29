@@ -27,7 +27,7 @@
         </div>
         <div class="objective" aria-label="Game objective">
           <span class="objective-icon" aria-hidden="true">⌁</span>
-          <span><strong>YOUR RECIPE</strong><br>Collect 10 drops</span>
+          <span><strong>YOUR RECIPE</strong><br>Brew 10 elixir points</span>
         </div>
       </section>
 
@@ -50,16 +50,16 @@
         </div>
 
         <div class="stage">
-          <canvas id="game" width="960" height="540" aria-label="Game area. Click the steam vents to control pressure, move your collection flask to catch water, and avoid hot rocks."></canvas>
+          <canvas id="game" width="960" height="540" aria-label="Game area. Click the steam vents to control pressure, arm collection to catch colored vapors, then condense them for points. Avoid hot rocks."></canvas>
           <div class="stage-vignette" aria-hidden="true"></div>
           <div class="game-overlay" id="overlay">
             <div class="overlay-card">
               <span class="overlay-symbol" id="overlay-symbol" aria-hidden="true">♨</span>
               <p class="eyebrow" id="overlay-eyebrow">THE SPRING IS READY</p>
               <h2 id="overlay-title">Brew the wild.</h2>
-              <p class="overlay-copy" id="overlay-copy">Open the vents, collect vapor in your flask, then condense it into elixir.</p>
+              <p class="overlay-copy" id="overlay-copy">Collect Spring Dew (+1), Mineral Mist (+2), and Ember Vapor (+3), then condense your flask.</p>
               <button class="primary-button" id="start-button" type="button">Begin expedition <span aria-hidden="true">→</span></button>
-              <p class="key-hint">MOVE <kbd>←</kbd> <kbd>→</kbd> · COLLECT <kbd>SPACE</kbd> · CONDENSE <kbd>C</kbd></p>
+              <p class="key-hint">MOVE <kbd>←</kbd> <kbd>→</kbd> · SELECT <kbd>1–3</kbd> · COLLECT <kbd>SPACE</kbd> · CONDENSE <kbd>C</kbd></p>
             </div>
           </div>
         </div>
@@ -94,7 +94,7 @@
           <div class="process-buttons">
             <button class="process-button" id="collect-button" type="button" aria-pressed="false" aria-label="Stream collection off. Press to arm collection.">
               <span class="process-icon" aria-hidden="true">↓</span>
-              <span class="process-button-copy"><strong>COLLECT STREAM</strong><small>ARM COLLECTOR · SPACE</small></span>
+              <span class="process-button-copy"><strong>COLLECT STREAM</strong><small id="collect-target">ARM SPRING DEW · SPACE</small></span>
               <span class="process-state" id="collect-state">OFF</span>
             </button>
             <button class="process-button" id="condense-button" type="button" aria-label="Condense stored vapor" disabled>
@@ -103,9 +103,26 @@
               <span class="process-state">MAKE ELIXIR</span>
             </button>
           </div>
+          <div class="vapor-legend" role="group" aria-label="Select a vapor type to collect">
+            <button class="vapor-key is-selected" type="button" data-vapor-index="0" aria-pressed="true" aria-label="Select Spring Dew, worth 1 point">
+              <i class="vapor-swatch spring" aria-hidden="true"></i>
+              <span>SPRING DEW <small>+1 PT</small></span>
+              <strong id="vapor-spring-count">×0</strong>
+            </button>
+            <button class="vapor-key" type="button" data-vapor-index="1" aria-pressed="false" aria-label="Select Mineral Mist, worth 2 points">
+              <i class="vapor-swatch mineral" aria-hidden="true"></i>
+              <span>MINERAL MIST <small>+2 PT</small></span>
+              <strong id="vapor-mineral-count">×0</strong>
+            </button>
+            <button class="vapor-key" type="button" data-vapor-index="2" aria-pressed="false" aria-label="Select Ember Vapor, worth 3 points">
+              <i class="vapor-swatch ember" aria-hidden="true"></i>
+              <span>EMBER VAPOR <small>+3 PT</small></span>
+              <strong id="vapor-ember-count">×0</strong>
+            </button>
+          </div>
         </div>
         <div class="game-footer">
-          <span><span class="footer-spark" aria-hidden="true">✦</span> Keep a vent open to catch the spring’s dew.</span>
+          <span><span class="footer-spark" aria-hidden="true">✦</span> Choose one vapor color, collect, then condense.</span>
           <span class="footer-controls">MOVE <i>·</i> SPACE COLLECT <i>·</i> C CONDENSE</span>
         </div>
         <div class="touch-controls" aria-label="Touch controls">
