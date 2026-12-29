@@ -27,15 +27,15 @@
         </div>
         <div class="objective" aria-label="Game objective">
           <span class="objective-icon" aria-hidden="true">⌁</span>
-          <span><strong>YOUR RECIPE</strong><br>Brew 10 elixir points</span>
+          <span><strong>LEVEL <span id="objective-level">1</span> GOAL</strong><br><span id="objective-goal">Brew 10 elixir points</span></span>
         </div>
       </section>
 
       <section class="game-card" aria-label="Geyser Alembic game">
         <div class="hud">
           <div class="hud-item">
-            <span class="hud-label">ELIXIR</span>
-            <strong class="hud-value"><span id="score">00</span><small> / 10</small></strong>
+            <span class="hud-label"><span id="level-indicator">LEVEL 1</span> · ELIXIR</span>
+            <strong class="hud-value"><span id="score">00</span><small> / <span id="score-target">10</span></small></strong>
           </div>
           <div class="recipe-track" aria-label="Elixir progress">
             <div class="recipe-track-fill" id="progress"></div>
@@ -50,16 +50,16 @@
         </div>
 
         <div class="stage">
-          <canvas id="game" width="960" height="540" aria-label="Game area. Click the steam vents to control pressure, arm collection to catch colored vapors, then condense them for points. Avoid hot rocks."></canvas>
+          <canvas id="game" width="960" height="540" aria-label="Game area. Click steam vents to control pressure, arm collection to catch vapor, condense it, and click the glowing pure elixir to collect points. Avoid hot rocks."></canvas>
           <div class="stage-vignette" aria-hidden="true"></div>
           <div class="game-overlay" id="overlay">
             <div class="overlay-card">
               <span class="overlay-symbol" id="overlay-symbol" aria-hidden="true">♨</span>
               <p class="eyebrow" id="overlay-eyebrow">THE SPRING IS READY</p>
-              <h2 id="overlay-title">Brew the wild.</h2>
+              <h2 id="overlay-title" aria-live="polite">Brew the wild.</h2>
               <p class="overlay-copy" id="overlay-copy">Collect Spring Dew (+1), Mineral Mist (+2), and Ember Vapor (+3), then condense your flask.</p>
               <button class="primary-button" id="start-button" type="button">Begin expedition <span aria-hidden="true">→</span></button>
-              <p class="key-hint">MOVE <kbd>←</kbd> <kbd>→</kbd> · SELECT <kbd>1–3</kbd> · COLLECT <kbd>SPACE</kbd> · CONDENSE <kbd>C</kbd></p>
+              <p class="key-hint">MOVE <kbd>←</kbd> <kbd>→</kbd> · SELECT <kbd>1–3</kbd> · COLLECT <kbd>SPACE</kbd> · CONDENSE <kbd>C</kbd> · CLAIM <kbd>E</kbd></p>
             </div>
           </div>
         </div>
@@ -102,6 +102,11 @@
               <span class="process-button-copy"><strong>CONDENSE</strong><small>REFINE VAPOR · C</small></span>
               <span class="process-state">MAKE ELIXIR</span>
             </button>
+            <button class="process-button" id="collect-elixir-button" type="button" aria-label="Collect pure elixir" disabled>
+              <span class="process-icon" aria-hidden="true">✦</span>
+              <span class="process-button-copy"><strong>COLLECT ELIXIR</strong><small id="pure-elixir-label">CLAIM PURE · E</small></span>
+              <span class="process-state" id="pure-elixir-state">EMPTY</span>
+            </button>
           </div>
           <div class="vapor-legend" role="group" aria-label="Select a vapor type to collect">
             <button class="vapor-key is-selected" type="button" data-vapor-index="0" aria-pressed="true" aria-label="Select Spring Dew, worth 1 point">
@@ -123,7 +128,7 @@
         </div>
         <div class="game-footer">
           <span><span class="footer-spark" aria-hidden="true">✦</span> Choose one vapor color, collect, then condense.</span>
-          <span class="footer-controls">MOVE <i>·</i> SPACE COLLECT <i>·</i> C CONDENSE</span>
+          <span class="footer-controls">SPACE COLLECT <i>·</i> C CONDENSE <i>·</i> E CLAIM</span>
         </div>
         <div class="touch-controls" aria-label="Touch controls">
           <button id="left-button" type="button" aria-label="Move left">←</button>

@@ -25,6 +25,9 @@
   const collectButton = document.getElementById("collect-button");
   const collectState = document.getElementById("collect-state");
   const condenseButton = document.getElementById("condense-button");
+  const collectElixirButton = document.getElementById("collect-elixir-button");
+  const pureElixirLabel = document.getElementById("pure-elixir-label");
+  const pureElixirState = document.getElementById("pure-elixir-state");
   const overlaySymbol = document.getElementById("overlay-symbol");
   const overlayEyebrow = document.getElementById("overlay-eyebrow");
   const overlayTitle = document.getElementById("overlay-title");
@@ -35,6 +38,8 @@
   const HEIGHT = 540;
   const TARGET = 10;
   const MAX_VAPOR = 3;
+  const ELIXIR_OUTPUT_X = 720;
+  const ELIXIR_OUTPUT_Y = 370;
   const player = { x: WIDTH / 2, y: 452, width: 78, speed: 440 };
   const vents = [
     { x: 385, y: 374, active: true },
@@ -55,6 +60,7 @@
   let phase = "ready";
   let score = 0;
   let vapor = 0;
+  let pureElixir = 0;
   let collecting = false;
   let selectedVaporType = 0;
   let lives = 3;
@@ -570,10 +576,39 @@
   function draw(delta) {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
     drawBackground(elapsed);
+    drawPureElixirOutput();
     drawMotes(delta);
     for (const drop of drops) drawDrop(drop);
     for (const rock of rocks) drawRock(rock);
     drawPlayer();
+  }
+
+  function drawPureElixirOutput() {
+    if (pureElixir === 0) return;
+    const bob = Math.sin(elapsed * 3) * 3;
+    ctx.save();
+    ctx.translate(ELIXIR_OUTPUT_X, ELIXIR_OUTPUT_Y + bob);
+    ctx.shadowColor = "#ffd27c";
+    ctx.shadowBlur = 18;
+    const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
+    glow.addColorStop(0, "rgba(255, 218, 145, .95)");
+    glow.addColorStop(1, "rgba(255, 174, 88, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffd27c";
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.bezierCurveTo(11, 1, 9, 9, 0, 10);
+    ctx.bezierCurveTo(-9, 9, -11, 1, 0, -12);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff2ce";
+    ctx.font = "bold 10px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`+${pureElixir}`, 0, 25);
+    ctx.restore();
   }
 
   function update(delta) {
@@ -688,12 +723,21 @@
     );
     collectState.textContent = collecting ? "ON" : "OFF";
     collectButton.disabled = phase !== "playing" || vapor === MAX_VAPOR;
-    condenseButton.disabled = vapor === 0 || phase !== "playing";
+    condenseButton.disabled = vapor === 0 || phase !== "playing" || score + pureElixir >= TARGET;
+    collectElixirButton.disabled = pureElixir === 0 || phase !== "playing";
+    collectElixirButton.setAttribute(
+      "aria-label",
+      pureElixir > 0 ? `Collect ${pureElixir} pure elixir points` : "No pure elixir ready to collect"
+    );
+    pureElixirLabel.textContent = pureElixir > 0 ? `CLAIM +${pureElixir} · E` : "CLAIM PURE · E";
+    pureElixirState.textContent = pureElixir > 0 ? "READY" : "EMPTY";
 
     if (phase === "paused") {
       actionStatus.textContent = "Expedition paused.";
     } else if (phase !== "playing") {
       actionStatus.textContent = "Select a vapor, arm collection, catch it, then condense.";
+    } else if (pureElixir > 0) {
+      actionStatus.textContent = `Pure elixir ready: +${pureElixir}. Collect it to update your score.`;
     } else if (vapor === MAX_VAPOR) {
       actionStatus.textContent = "Flask full. Condense the vapor to keep collecting.";
     } else if (collecting) {
@@ -725,15 +769,33 @@
     if (phase !== "playing" || vapor === 0) return;
     const condensed = vapor;
     const totalPoints = vaporInventory.reduce((total, count, index) => total + count * vaporTypes[index].points, 0);
-    const awardedPoints = Math.min(totalPoints, TARGET - score);
+    const availablePoints = Math.max(0, TARGET - score - pureElixir);
+    const produced = Math.min(totalPoints, availablePoints);
+    if (produced === 0) {
+      actionStatus.textContent = "Collect the ready elixir before condensing another batch.";
+      return;
+    }
     vapor = 0;
     vaporInventory.fill(0);
     collecting = false;
-    score += awardedPoints;
+    pureElixir += produced;
     updateHud();
-    actionStatus.textContent = `Condensed ${condensed} ${condensed === 1 ? "vapor" : "vapors"} for +${awardedPoints} elixir.`;
-    collectButton.focus({ preventScroll: true });
-    if (score >= TARGET) finishGame(true);
+    actionStatus.textContent = `Condensed ${condensed} ${condensed === 1 ? "vapor" : "vapors"} into +${produced} pure elixir. Collect it to score.`;
+    collectElixirButton.focus({ preventScroll: true });
+  }
+
+  function collectPureElixir() {
+    if (phase !== "playing" || pureElixir === 0) return;
+    const collected = pureElixir;
+    pureElixir = 0;
+    score += collected;
+    updateHud();
+    actionStatus.textContent = `Collected ${collected} pure elixir points. Score: ${score} of ${TARGET}.`;
+    if (score >= TARGET) {
+      finishGame(true);
+    } else {
+      collectButton.focus({ preventScroll: true });
+    }
   }
 
   function updateVentControls() {
@@ -797,6 +859,7 @@
     } else {
       score = 0;
       vapor = 0;
+      pureElixir = 0;
       vaporInventory.fill(0);
       collecting = false;
       lives = 3;
@@ -865,6 +928,7 @@
     if (down && !event.repeat && key === " " && !onButton) toggleCollection();
     if (down && !event.repeat && ["1", "2", "3"].includes(key)) selectVaporType(Number(key) - 1);
     if (down && !event.repeat && key === "c") condenseVapor();
+    if (down && !event.repeat && key === "e") collectPureElixir();
     if (down && !event.repeat && key === "p") togglePause();
     if (down && !event.repeat && key === "enter" && phase !== "playing") startGame();
   }
@@ -880,6 +944,7 @@
   pauseButton.addEventListener("click", togglePause);
   collectButton.addEventListener("click", toggleCollection);
   condenseButton.addEventListener("click", condenseVapor);
+  collectElixirButton.addEventListener("click", collectPureElixir);
   vaporTypeButtons.forEach((button, index) => {
     button.addEventListener("click", () => selectVaporType(index));
   });
@@ -908,6 +973,11 @@
     const ventIndex = vents.findIndex(vent => Math.abs(x - vent.x) < 25 && Math.abs(y - vent.y) < 24);
     if (ventIndex >= 0) {
       toggleVent(ventIndex);
+      return;
+    }
+    if (phase === "playing" && pureElixir > 0 &&
+        Math.hypot(x - ELIXIR_OUTPUT_X, y - ELIXIR_OUTPUT_Y) < 34) {
+      collectPureElixir();
       return;
     }
     if (phase === "playing") player.x = Math.max(48, Math.min(WIDTH - 48, x));
