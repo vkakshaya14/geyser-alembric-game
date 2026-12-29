@@ -11,6 +11,13 @@
   const progress = document.getElementById("progress");
   const ventSummary = document.getElementById("vent-summary");
   const ventButtons = Array.from(document.querySelectorAll(".vent-button"));
+  const vaporCount = document.getElementById("vapor-count");
+  const vaporMeter = document.querySelector(".vapor-meter");
+  const vaporLevel = document.getElementById("vapor-level");
+  const actionStatus = document.getElementById("action-status");
+  const collectButton = document.getElementById("collect-button");
+  const collectState = document.getElementById("collect-state");
+  const condenseButton = document.getElementById("condense-button");
   const overlaySymbol = document.getElementById("overlay-symbol");
   const overlayEyebrow = document.getElementById("overlay-eyebrow");
   const overlayTitle = document.getElementById("overlay-title");
@@ -20,6 +27,7 @@
   const WIDTH = 960;
   const HEIGHT = 540;
   const TARGET = 10;
+  const MAX_VAPOR = 3;
   const player = { x: WIDTH / 2, y: 452, width: 78, speed: 440 };
   const vents = [
     { x: 385, y: 374, active: true },
@@ -33,6 +41,8 @@
   const motes = [];
   let phase = "ready";
   let score = 0;
+  let vapor = 0;
+  let collecting = false;
   let lives = 3;
   let dropTimer = 0;
   let rockTimer = 1.4;

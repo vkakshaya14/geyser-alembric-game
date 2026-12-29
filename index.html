@@ -57,9 +57,9 @@
               <span class="overlay-symbol" id="overlay-symbol" aria-hidden="true">♨</span>
               <p class="eyebrow" id="overlay-eyebrow">THE SPRING IS READY</p>
               <h2 id="overlay-title">Brew the wild.</h2>
-              <p class="overlay-copy" id="overlay-copy">Move your alembic beneath the falling drops. Keep clear of the hot stones!</p>
+              <p class="overlay-copy" id="overlay-copy">Open the vents, collect vapor in your flask, then condense it into elixir.</p>
               <button class="primary-button" id="start-button" type="button">Begin expedition <span aria-hidden="true">→</span></button>
-              <p class="key-hint">MOVE WITH <kbd>←</kbd> <kbd>→</kbd> OR <kbd>A</kbd> <kbd>D</kbd></p>
+              <p class="key-hint">MOVE <kbd>←</kbd> <kbd>→</kbd> · COLLECT <kbd>SPACE</kbd> · CONDENSE <kbd>C</kbd></p>
             </div>
           </div>
         </div>
@@ -80,9 +80,33 @@
             </button>
           </div>
         </div>
+        <div class="process-console" aria-label="Manual collection and condensation">
+          <div class="process-readout">
+            <span class="hud-label">STORED VAPOR</span>
+            <div class="vapor-readout">
+              <strong><span id="vapor-count">00</span> <small>/ 03</small></strong>
+              <div class="vapor-meter" role="meter" aria-label="Flask vapor capacity" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+                <span id="vapor-level"></span>
+              </div>
+            </div>
+            <p id="action-status" aria-live="polite">Arm collection, catch the steam, then condense it.</p>
+          </div>
+          <div class="process-buttons">
+            <button class="process-button" id="collect-button" type="button" aria-pressed="false" aria-label="Stream collection off. Press to arm collection.">
+              <span class="process-icon" aria-hidden="true">↓</span>
+              <span class="process-button-copy"><strong>COLLECT STREAM</strong><small>ARM COLLECTOR · SPACE</small></span>
+              <span class="process-state" id="collect-state">OFF</span>
+            </button>
+            <button class="process-button" id="condense-button" type="button" aria-label="Condense stored vapor" disabled>
+              <span class="process-icon" aria-hidden="true">◉</span>
+              <span class="process-button-copy"><strong>CONDENSE</strong><small>REFINE VAPOR · C</small></span>
+              <span class="process-state">MAKE ELIXIR</span>
+            </button>
+          </div>
+        </div>
         <div class="game-footer">
           <span><span class="footer-spark" aria-hidden="true">✦</span> Keep a vent open to catch the spring’s dew.</span>
-          <span class="footer-controls">ARROW KEYS <i>·</i> A / D <i>·</i> TOUCH</span>
+          <span class="footer-controls">MOVE <i>·</i> SPACE COLLECT <i>·</i> C CONDENSE</span>
         </div>
         <div class="touch-controls" aria-label="Touch controls">
           <button id="left-button" type="button" aria-label="Move left">←</button>
