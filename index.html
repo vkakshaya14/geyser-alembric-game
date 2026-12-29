@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10282a">
+    <meta name="description" content="Catch the geyser's pure drops and brew a perfect elixir in this little arcade game.">
+    <title>Geyser Alembic — The Steamworks</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="The Steamworks home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>THE STEAMWORKS</span>
+        </a>
+        <span class="edition"><span class="live-dot"></span> FIELD STUDY NO. 07</span>
+      </header>
+
+      <section class="intro" aria-labelledby="game-title">
+        <div class="intro-copy">
+          <p class="eyebrow">A LITTLE GEOTHERMAL ARCADE GAME</p>
+          <h1 id="game-title">Geyser <span>Alembic</span></h1>
+          <p class="description">Catch the mountain’s purest drops. Dodge the hot stones. Brew a perfect elixir.</p>
+        </div>
+        <div class="objective" aria-label="Game objective">
+          <span class="objective-icon" aria-hidden="true">⌁</span>
+          <span><strong>YOUR RECIPE</strong><br>Collect 10 drops</span>
+        </div>
+      </section>
+
+      <section class="game-card" aria-label="Geyser Alembic game">
+        <div class="hud">
+          <div class="hud-item">
+            <span class="hud-label">ELIXIR</span>
+            <strong class="hud-value"><span id="score">00</span><small> / 10</small></strong>
+          </div>
+          <div class="recipe-track" aria-label="Elixir progress">
+            <div class="recipe-track-fill" id="progress"></div>
+          </div>
+          <div class="hud-item lives-item">
+            <span class="hud-label">HEAT SHIELD</span>
+            <strong class="hearts" id="lives" aria-label="3 lives">♥ ♥ ♥</strong>
+          </div>
+          <button class="pause-button" id="pause-button" type="button" aria-label="Pause game" title="Pause (P)">
+            <span aria-hidden="true">Ⅱ</span>
+          </button>
+        </div>
+
+        <div class="stage">
+          <canvas id="game" width="960" height="540" aria-label="Game area. Move the alembic to catch water drops and avoid hot rocks."></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="game-overlay" id="overlay">
+            <div class="overlay-card">
+              <span class="overlay-symbol" id="overlay-symbol" aria-hidden="true">♨</span>
+              <p class="eyebrow" id="overlay-eyebrow">THE SPRING IS READY</p>
+              <h2 id="overlay-title">Brew the wild.</h2>
+              <p class="overlay-copy" id="overlay-copy">Move your alembic beneath the falling drops. Keep clear of the hot stones!</p>
+              <button class="primary-button" id="start-button" type="button">Begin expedition <span aria-hidden="true">→</span></button>
+              <p class="key-hint">MOVE WITH <kbd>←</kbd> <kbd>→</kbd> OR <kbd>A</kbd> <kbd>D</kbd></p>
+            </div>
+          </div>
+        </div>
+        <div class="game-footer">
+          <span><span class="footer-spark" aria-hidden="true">✦</span> A good brew takes a steady hand.</span>
+          <span class="footer-controls">ARROW KEYS <i>·</i> A / D <i>·</i> TOUCH</span>
+        </div>
+        <div class="touch-controls" aria-label="Touch controls">
+          <button id="left-button" type="button" aria-label="Move left">←</button>
+          <button id="right-button" type="button" aria-label="Move right">→</button>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>STEAM RISES. STORIES FOLLOW.</span>
+        <span>EST. IN A GEOTHERMAL VALLEY <span aria-hidden="true">✳</span></span>
+      </footer>
+    </main>
+
+  </body>
+</html>
