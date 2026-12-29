@@ -37,11 +37,20 @@
   const scoreTarget = document.getElementById("score-target");
   const objectiveLevel = document.getElementById("objective-level");
   const objectiveGoal = document.getElementById("objective-goal");
+  const temperatureMeter = document.querySelector(".temperature-track");
+  const temperatureLevel = document.getElementById("temperature-level");
+  const temperatureValue = document.getElementById("temperature-value");
+  const temperaturePhaseLabel = document.getElementById("temperature-phase");
+  const temperatureHud = document.querySelector(".temperature-hud");
+  const condenseState = document.getElementById("condense-state");
 
   const WIDTH = 960;
   const HEIGHT = 540;
   const BASE_TARGET = 10;
   const MAX_LEVEL = 3;
+  const MIN_TEMPERATURE = 50;
+  const MAX_TEMPERATURE = 120;
+  const THERMAL_CYCLE_SECONDS = 18;
   const MAX_VAPOR = 3;
   const ELIXIR_OUTPUT_X = 720;
   const ELIXIR_OUTPUT_Y = 370;
@@ -70,6 +79,10 @@
   let collecting = false;
   let selectedVaporType = 0;
   let lives = 3;
+  let temperature = MIN_TEMPERATURE;
+  let thermalRatio = 0;
+  let thermalPhase = "EXPANDING";
+  let displayedTemperature = -1;
   let dropTimer = 0;
   let rockTimer = 1.4;
   let elapsed = 0;
@@ -205,12 +218,12 @@
     if (vent.active) {
       for (let i = 0; i < 2; i++) {
         const sway = Math.sin(time * 2.4 + index + i) * (3 + i * 2);
-        ctx.strokeStyle = `rgba(208, 239, 222, ${.33 - i * .08})`;
-        ctx.lineWidth = 4 + i * 3;
+        ctx.strokeStyle = `rgba(208, 239, 222, ${.24 + thermalRatio * .18 - i * .06})`;
+        ctx.lineWidth = 4 + i * 3 + thermalRatio * 2;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(0, -12);
-        ctx.bezierCurveTo(-4 + sway, -21, 6 - sway, -27, sway, -36 - i * 5);
+        ctx.bezierCurveTo(-4 + sway, -21, 6 - sway, -27, sway, -36 - i * 5 - thermalRatio * 12);
         ctx.stroke();
       }
     }
@@ -282,7 +295,7 @@
       ctx.lineTo(660 + Math.cos(angle) * 14, 337 + Math.sin(angle) * 14);
       ctx.stroke();
     }
-    const needleAngle = Math.PI * .78 + openCount * Math.PI * .36 + Math.sin(time * 2) * .025;
+    const needleAngle = Math.PI * .78 + openCount * Math.PI * .24 + thermalRatio * Math.PI * .42 + Math.sin(time * 2) * .025;
     ctx.strokeStyle = "#f0c578";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -348,7 +361,7 @@
     ctx.ellipse(x, y, rx - 2, ry - 2, -.04, 0, Math.PI * 2);
     ctx.clip();
     for (let i = 0; i < 4; i++) {
-      const rippleX = x - rx * .62 + ((time * (10 + i * 3) + i * 47) % (rx * 1.35));
+      const rippleX = x - rx * .62 + ((time * (8 + i * 3 + thermalRatio * 6) + i * 47) % (rx * 1.35));
       const rippleY = y - 5 + Math.sin(time * 1.2 + i * 2) * ry * .34;
       ctx.strokeStyle = `rgba(212, 250, 224, ${.28 - i * .035})`;
       ctx.lineWidth = 1.4;
@@ -617,9 +630,28 @@
     ctx.restore();
   }
 
+  function updateThermalCycle() {
+    const cycleAngle = (elapsed % THERMAL_CYCLE_SECONDS) / THERMAL_CYCLE_SECONDS * Math.PI * 2;
+    thermalRatio = (1 - Math.cos(cycleAngle)) / 2;
+    temperature = Math.round(MIN_TEMPERATURE + thermalRatio * (MAX_TEMPERATURE - MIN_TEMPERATURE));
+    thermalPhase = Math.sin(cycleAngle) >= 0 ? "EXPANDING" : "CONTRACTING";
+    temperatureHud.classList.toggle("is-expanding", thermalPhase === "EXPANDING");
+    temperatureHud.classList.toggle("is-contracting", thermalPhase === "CONTRACTING");
+    temperatureMeter.setAttribute("aria-valuenow", String(temperature));
+    temperatureMeter.setAttribute("aria-valuetext", `${temperature} degrees Celsius, ${thermalPhase.toLowerCase()}`);
+    temperatureLevel.style.width = `${thermalRatio * 100}%`;
+    if (displayedTemperature !== temperature || temperaturePhaseLabel.textContent !== thermalPhase) {
+      temperatureValue.textContent = `${temperature}°`;
+      temperaturePhaseLabel.textContent = thermalPhase;
+      condenseState.textContent = thermalPhase === "CONTRACTING" ? "+1 COOL BONUS" : "MAKE ELIXIR";
+      displayedTemperature = temperature;
+    }
+  }
+
   function update(delta) {
     if (phase !== "playing") return;
     elapsed += delta;
+    updateThermalCycle();
     if (keys.left) player.x -= player.speed * delta;
     if (keys.right) player.x += player.speed * delta;
     player.x = Math.max(48, Math.min(WIDTH - 48, player.x));
@@ -636,11 +668,11 @@
         x: (sourceVent ? sourceVent.x : 480) + Math.random() * 28 - 14,
         y: sourceVent ? sourceVent.y - 18 : 345,
         vx: Math.random() * 40 - 20,
-        vy: -245 - Math.random() * 95,
+        vy: -245 - thermalRatio * 45 - Math.random() * 95,
         radius: 8,
         type: vaporTypes[typeIndex]
       });
-      dropTimer = Math.max(.34, .97 - openVents.length * .12 - score * .018 - (level - 1) * .08) + Math.random() * .16;
+      dropTimer = Math.max(.3, .97 - openVents.length * .12 - score * .018 - (level - 1) * .08 - thermalRatio * .18) + Math.random() * .16;
     }
 
     rockTimer -= delta;
@@ -783,9 +815,12 @@
   function condenseVapor() {
     if (phase !== "playing" || vapor === 0) return;
     const condensed = vapor;
-    const totalPoints = vaporInventory.reduce((total, count, index) => total + count * vaporTypes[index].points, 0);
+    const vaporPoints = vaporInventory.reduce((total, count, index) => total + count * vaporTypes[index].points, 0);
     const availablePoints = Math.max(0, targetForLevel() - score - pureElixir);
-    const produced = Math.min(totalPoints, availablePoints);
+    const basePoints = Math.min(vaporPoints, availablePoints);
+    const coolingBonus = thermalPhase === "CONTRACTING" ? 1 : 0;
+    const bonusPoints = Math.min(coolingBonus, availablePoints - basePoints);
+    const produced = basePoints + bonusPoints;
     if (produced === 0) {
       actionStatus.textContent = "Collect the ready elixir before condensing another batch.";
       return;
@@ -795,7 +830,8 @@
     collecting = false;
     pureElixir += produced;
     updateHud();
-    actionStatus.textContent = `Condensed ${condensed} ${condensed === 1 ? "vapor" : "vapors"} into +${produced} pure elixir. Collect it to score.`;
+    const bonusText = bonusPoints > 0 ? " The cooling contraction added +1 bonus." : "";
+    actionStatus.textContent = `Condensed ${condensed} ${condensed === 1 ? "vapor" : "vapors"} into +${produced} pure elixir.${bonusText} Collect it to score.`;
     collectElixirButton.focus({ preventScroll: true });
   }
 
@@ -905,6 +941,7 @@
     elapsed = 0;
     dropTimer = .4;
     rockTimer = 1.2;
+    updateThermalCycle();
     phase = "playing";
     overlay.classList.add("is-hidden");
     startButton.hidden = false;
@@ -934,6 +971,7 @@
       rocks.length = 0;
       motes.length = 0;
       elapsed = 0;
+      updateThermalCycle();
       phase = "playing";
       updateHud();
     }
@@ -1054,6 +1092,7 @@
   });
 
   resizeCanvas();
+  updateThermalCycle();
   updateHud();
   updateVentControls();
   showOverlay("ready");

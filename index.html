@@ -40,6 +40,16 @@
           <div class="recipe-track" aria-label="Elixir progress">
             <div class="recipe-track-fill" id="progress"></div>
           </div>
+          <div class="temperature-hud">
+            <span class="hud-label">GEYSER TEMP</span>
+            <div class="temperature-reading">
+              <strong id="temperature-value">50°</strong>
+              <small id="temperature-phase">EXPANDING</small>
+            </div>
+            <div class="temperature-track" role="meter" aria-label="Geyser temperature" aria-valuemin="50" aria-valuemax="120" aria-valuenow="50">
+              <span id="temperature-level"></span>
+            </div>
+          </div>
           <div class="hud-item lives-item">
             <span class="hud-label">HEAT SHIELD</span>
             <strong class="hearts" id="lives" aria-label="3 lives">♥ ♥ ♥</strong>
@@ -100,7 +110,7 @@
             <button class="process-button" id="condense-button" type="button" aria-label="Condense stored vapor" disabled>
               <span class="process-icon" aria-hidden="true">◉</span>
               <span class="process-button-copy"><strong>CONDENSE</strong><small>REFINE VAPOR · C</small></span>
-              <span class="process-state">MAKE ELIXIR</span>
+              <span class="process-state" id="condense-state">MAKE ELIXIR</span>
             </button>
             <button class="process-button" id="collect-elixir-button" type="button" aria-label="Collect pure elixir" disabled>
               <span class="process-icon" aria-hidden="true">✦</span>
