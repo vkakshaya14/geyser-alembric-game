@@ -74,6 +74,7 @@
 
     drawMountain("#314d48", -35, 360, 120, 258, 232, 367, 350, 299, 438, 351, 534, 390);
     drawMountain("#243f3d", -10, 390, 175, 302, 276, 370, 411, 296, 488, 368, 566, 397);
+    drawSteamPlume(time);
     ctx.fillStyle = "#203634";
     ctx.beginPath();
     ctx.moveTo(0, 389);
@@ -87,6 +88,26 @@
 
     drawGeyser(time);
     drawGround();
+  }
+
+  function drawSteamPlume(time) {
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let i = 0; i < 4; i++) {
+      const sway = Math.sin(time * .55 + i * 1.7) * (10 + i * 3);
+      const gradient = ctx.createLinearGradient(0, 210, 0, 375);
+      gradient.addColorStop(0, "rgba(220, 239, 216, 0)");
+      gradient.addColorStop(.48, `rgba(220, 239, 216, ${.08 + i * .012})`);
+      gradient.addColorStop(1, "rgba(220, 239, 216, .015)");
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 13 + i * 8;
+      ctx.beginPath();
+      ctx.moveTo(480, 375);
+      ctx.bezierCurveTo(452 + sway, 342, 513 - sway, 307, 478 + sway, 270);
+      ctx.bezierCurveTo(450 + sway, 242, 493 - sway, 230, 478 + sway * 1.5, 202 - i * 5);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawMountain(color, ...points) {
@@ -145,6 +166,10 @@
     ctx.quadraticCurveTo(580, 417, 760, 391);
     ctx.quadraticCurveTo(870, 381, 960, 397);
     ctx.stroke();
+
+    drawThermalPool(122, 481, 111, 26, elapsed);
+    drawThermalPool(825, 491, 133, 31, elapsed + 1.7);
+
     for (let i = 0; i < 24; i++) {
       const x = (i * 83 + 18) % WIDTH;
       const y = 417 + (i * 37) % 112;
@@ -153,6 +178,122 @@
       ctx.ellipse(x, y, 2 + (i % 3), 1.2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    drawBackdropRock(44, 432, 1.15, "#526054");
+    drawBackdropRock(133, 445, .72, "#394a43");
+    drawBackdropRock(854, 434, 1.2, "#4c5a4b");
+    drawBackdropRock(931, 447, .7, "#394941");
+    drawFox(220, 425);
+  }
+
+  function drawThermalPool(x, y, rx, ry, time) {
+    ctx.save();
+    ctx.fillStyle = "rgba(186, 155, 97, .38)";
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx + 8, ry + 5, -.04, 0, Math.PI * 2);
+    ctx.fill();
+    const water = ctx.createRadialGradient(x, y - 5, 3, x, y, rx);
+    water.addColorStop(0, "rgba(137, 225, 204, .88)");
+    water.addColorStop(.56, "rgba(68, 160, 146, .78)");
+    water.addColorStop(1, "rgba(40, 97, 91, .9)");
+    ctx.fillStyle = water;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, -.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx - 2, ry - 2, -.04, 0, Math.PI * 2);
+    ctx.clip();
+    for (let i = 0; i < 4; i++) {
+      const rippleX = x - rx * .62 + ((time * (10 + i * 3) + i * 47) % (rx * 1.35));
+      const rippleY = y - 5 + Math.sin(time * 1.2 + i * 2) * ry * .34;
+      ctx.strokeStyle = `rgba(212, 250, 224, ${.28 - i * .035})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(rippleX, rippleY, 12 + i * 3, 2.2, -.04, .12, Math.PI - .12);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawBackdropRock(x, y, scale, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(9, 23, 22, .3)";
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 27, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-24, 2);
+    ctx.lineTo(-20, -8);
+    ctx.lineTo(-9, -19);
+    ctx.lineTo(3, -16);
+    ctx.lineTo(15, -20);
+    ctx.lineTo(25, -7);
+    ctx.lineTo(22, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(221, 208, 160, .23)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-15, -8);
+    ctx.lineTo(-7, -15);
+    ctx.lineTo(1, -12);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFox(x, y) {
+    ctx.save();
+    ctx.translate(x, y + Math.sin(elapsed * 1.6) * 1.2);
+    ctx.fillStyle = "rgba(8, 22, 21, .4)";
+    ctx.beginPath();
+    ctx.ellipse(1, 2, 26, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#b96f49";
+    ctx.beginPath();
+    ctx.moveTo(-11, -5);
+    ctx.bezierCurveTo(-29, -2, -33, -17, -22, -21);
+    ctx.bezierCurveTo(-24, -13, -13, -12, -8, -10);
+    ctx.ellipse(0, -9, 15, 8, -.08, 0, Math.PI * 2);
+    ctx.lineTo(10, -20);
+    ctx.lineTo(16, -30);
+    ctx.lineTo(20, -19);
+    ctx.lineTo(26, -22);
+    ctx.lineTo(24, -13);
+    ctx.lineTo(17, -8);
+    ctx.lineTo(12, -1);
+    ctx.lineTo(8, -1);
+    ctx.lineTo(9, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#e5c79b";
+    ctx.beginPath();
+    ctx.moveTo(-26, -18);
+    ctx.quadraticCurveTo(-19, -20, -15, -13);
+    ctx.quadraticCurveTo(-22, -13, -26, -18);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(17, -13);
+    ctx.quadraticCurveTo(23, -12, 27, -16);
+    ctx.quadraticCurveTo(24, -9, 17, -10);
+    ctx.fill();
+    ctx.strokeStyle = "#302d25";
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-5, -3);
+    ctx.lineTo(-6, 1);
+    ctx.moveTo(7, -3);
+    ctx.lineTo(7, 1);
+    ctx.stroke();
+    ctx.fillStyle = "#f4e7c8";
+    ctx.beginPath();
+    ctx.arc(22, -19, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawPlayer() {
